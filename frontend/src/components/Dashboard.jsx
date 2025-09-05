@@ -133,7 +133,7 @@ const Dashboard = () => {
         createdAt: new Date().toISOString()
       };
 
-      await balanceSheetDB.addTransaction(newTransaction);
+      await dataManager.addTransaction(newTransaction);
       setTransactions(prev => [newTransaction, ...prev]);
       setShowAddTransaction(false);
       toast({
@@ -153,7 +153,7 @@ const Dashboard = () => {
 
   const handleDeleteTransaction = async (transactionId) => {
     try {
-      await balanceSheetDB.deleteTransaction(transactionId);
+      await dataManager.deleteTransaction(transactionId);
       setTransactions(prev => prev.filter(t => t.id !== transactionId));
       toast({
         title: "Success",
@@ -173,7 +173,7 @@ const Dashboard = () => {
   const handleExportData = async () => {
     try {
       setExporting(true);
-      const data = await balanceSheetDB.exportData();
+      const data = await dataManager.exportData();
       
       // Create CSV for Excel compatibility
       const csvData = [
@@ -208,7 +208,9 @@ const Dashboard = () => {
       
       toast({
         title: "Success",
-        description: "Data exported successfully! CSV and JSON backup files downloaded.",
+        description: storageStatus.usingGitHub ? 
+          "Data exported from GitHub storage! CSV and JSON files downloaded." :
+          "Data exported from local storage! CSV and JSON files downloaded.",
         variant: "default"
       });
     } catch (error) {
@@ -231,7 +233,7 @@ const Dashboard = () => {
     reader.onload = async (e) => {
       try {
         const data = JSON.parse(e.target.result);
-        await balanceSheetDB.importData(data);
+        await dataManager.importData(data);
         await loadTransactions();
         toast({
           title: "Success",
