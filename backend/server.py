@@ -5,9 +5,14 @@ from pathlib import Path
 import os
 import logging
 
-# Import our modules
-from .database import database
-from .routes import router
+# Import our modules - using absolute imports for server.py
+try:
+    from database import database
+    from routes import router
+except ImportError:
+    # Fallback for relative imports
+    from .database import database
+    from .routes import router
 
 # Load environment variables
 ROOT_DIR = Path(__file__).parent
