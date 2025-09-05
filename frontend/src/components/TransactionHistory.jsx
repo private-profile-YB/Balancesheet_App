@@ -22,7 +22,7 @@ const TransactionHistory = ({ transactions, onDeleteTransaction }) => {
 
   const loadCategories = async () => {
     try {
-      const data = await balanceSheetDB.getAllCategories();
+      const data = await dataManager.getAllCategories();
       setCategories(data);
     } catch (error) {
       console.error('Failed to load categories:', error);
