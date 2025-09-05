@@ -7,7 +7,7 @@ import { Badge } from './ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
 import { History, Search, Filter, Trash2, TrendingUp, TrendingDown } from 'lucide-react';
 import { format } from 'date-fns';
-import { balanceSheetDB } from '../utils/storage';
+import { dataManager } from '../utils/dataManager';
 
 const TransactionHistory = ({ transactions, onDeleteTransaction }) => {
   const [searchTerm, setSearchTerm] = useState('');
