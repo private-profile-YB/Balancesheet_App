@@ -5,12 +5,12 @@ import io
 from datetime import datetime
 import logging
 
-from .models import (
+from models import (
     Transaction, TransactionCreate, 
     Category, CategoryCreate, 
     FinancialSummary, STANDARD_CATEGORIES
 )
-from .database import database
+from database import database
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
