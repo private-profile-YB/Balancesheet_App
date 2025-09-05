@@ -45,7 +45,6 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
         };
         break;
       case 'alltime':
-        // For all time, we'll use a very early date
         newRange = {
           startDate: new Date(2020, 0, 1),
           endDate: endOfMonth(now)
@@ -66,15 +65,15 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-gray-800 border border-gray-600 rounded-lg p-3 shadow-lg">
-          <p className="text-gray-300 font-medium">{label}</p>
-          <p className="text-emerald-400">
+        <div className="bg-white border border-gray-300 rounded-lg p-3 shadow-lg">
+          <p className="text-gray-700 font-medium">{label}</p>
+          <p className="text-emerald-600">
             Income: ${payload[0]?.value?.toLocaleString() || 0}
           </p>
-          <p className="text-red-400">
+          <p className="text-red-500">
             Expenses: ${payload[1]?.value?.toLocaleString() || 0}
           </p>
-          <p className={`font-bold ${payload[2]?.value >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+          <p className={`font-bold ${payload[2]?.value >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
             Net: ${payload[2]?.value?.toLocaleString() || 0}
           </p>
         </div>
@@ -84,12 +83,12 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
   };
 
   return (
-    <Card className="bg-gray-800 border-gray-700">
+    <Card className="bg-white border-gray-200 shadow-sm">
       <CardHeader>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
           <div className="flex items-center space-x-2">
-            <TrendingUp className="h-5 w-5 text-emerald-400" />
-            <CardTitle className="text-xl text-white">Financial Trends</CardTitle>
+            <TrendingUp className="h-5 w-5 text-blue-600" />
+            <CardTitle className="text-xl text-gray-900">Financial Trends</CardTitle>
           </div>
           
           <div className="flex flex-wrap gap-2">
@@ -97,7 +96,7 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
               variant="outline"
               size="sm"
               onClick={() => handleDateRangePreset('3months')}
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >
               3M
             </Button>
@@ -105,7 +104,7 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
               variant="outline"
               size="sm"
               onClick={() => handleDateRangePreset('6months')}
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >
               6M
             </Button>
@@ -113,7 +112,7 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
               variant="outline"
               size="sm"
               onClick={() => handleDateRangePreset('12months')}
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >
               1Y
             </Button>
@@ -121,41 +120,41 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
               variant="outline"
               size="sm"
               onClick={() => handleDateRangePreset('alltime')}
-              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              className="border-gray-300 text-gray-700 hover:bg-gray-50"
             >
               All
             </Button>
             
             <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className="border-gray-600 text-gray-300 hover:bg-gray-700">
+                <Button variant="outline" size="sm" className="border-gray-300 text-gray-700 hover:bg-gray-50">
                   <CalendarIcon className="h-4 w-4 mr-1" />
                   Custom
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-4 bg-gray-800 border-gray-600" align="end">
+              <PopoverContent className="w-auto p-4 bg-white border-gray-300" align="end">
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm text-gray-300 mb-2 block">Start Date</label>
+                    <label className="text-sm text-gray-600 mb-2 block">Start Date</label>
                     <Calendar
                       mode="single"
                       selected={tempDateRange.startDate}
                       onSelect={(date) => setTempDateRange(prev => ({ ...prev, startDate: date }))}
-                      className="rounded-md border border-gray-600"
+                      className="rounded-md border border-gray-300"
                     />
                   </div>
                   <div>
-                    <label className="text-sm text-gray-300 mb-2 block">End Date</label>
+                    <label className="text-sm text-gray-600 mb-2 block">End Date</label>
                     <Calendar
                       mode="single"
                       selected={tempDateRange.endDate}
                       onSelect={(date) => setTempDateRange(prev => ({ ...prev, endDate: date }))}
-                      className="rounded-md border border-gray-600"
+                      className="rounded-md border border-gray-300"
                     />
                   </div>
                   <Button 
                     onClick={applyCustomDateRange}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     Apply Range
                   </Button>
@@ -165,7 +164,7 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
           </div>
         </div>
         
-        <p className="text-gray-400 text-sm">
+        <p className="text-gray-500 text-sm">
           {format(dateRange.startDate, 'MMM dd, yyyy')} - {format(dateRange.endDate, 'MMM dd, yyyy')}
         </p>
       </CardHeader>
@@ -174,14 +173,14 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
         <div className="h-80">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
               <XAxis 
                 dataKey="month" 
-                stroke="#9CA3AF"
+                stroke="#6b7280"
                 fontSize={12}
               />
               <YAxis 
-                stroke="#9CA3AF"
+                stroke="#6b7280"
                 fontSize={12}
                 tickFormatter={(value) => `$${value.toLocaleString()}`}
               />
@@ -190,29 +189,29 @@ const FinancialChart = ({ data, dateRange, onDateRangeChange }) => {
               <Line 
                 type="monotone" 
                 dataKey="income" 
-                stroke="#10B981" 
+                stroke="#059669" 
                 strokeWidth={3}
                 name="Income"
-                dot={{ fill: '#10B981', strokeWidth: 2, r: 4 }}
-                activeDot={{ r: 6, stroke: '#10B981', strokeWidth: 2 }}
+                dot={{ fill: '#059669', strokeWidth: 2, r: 4 }}
+                activeDot={{ r: 6, stroke: '#059669', strokeWidth: 2 }}
               />
               <Line 
                 type="monotone" 
                 dataKey="expenses" 
-                stroke="#EF4444" 
+                stroke="#dc2626" 
                 strokeWidth={3}
                 name="Expenses"
-                dot={{ fill: '#EF4444', strokeWidth: 2, r: 4 }}
-                activeDot={{ r: 6, stroke: '#EF4444', strokeWidth: 2 }}
+                dot={{ fill: '#dc2626', strokeWidth: 2, r: 4 }}
+                activeDot={{ r: 6, stroke: '#dc2626', strokeWidth: 2 }}
               />
               <Line 
                 type="monotone" 
                 dataKey="netProfit" 
-                stroke="#3B82F6" 
+                stroke="#2563eb" 
                 strokeWidth={3}
                 name="Net Profit"
-                dot={{ fill: '#3B82F6', strokeWidth: 2, r: 4 }}
-                activeDot={{ r: 6, stroke: '#3B82F6', strokeWidth: 2 }}
+                dot={{ fill: '#2563eb', strokeWidth: 2, r: 4 }}
+                activeDot={{ r: 6, stroke: '#2563eb', strokeWidth: 2 }}
               />
             </LineChart>
           </ResponsiveContainer>
