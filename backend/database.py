@@ -1,6 +1,6 @@
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
-from .models import Transaction, Category, STANDARD_CATEGORIES
+from models import Transaction, Category, STANDARD_CATEGORIES
 from typing import List, Optional
 import logging
 
