@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from './ui/label';
 import { Plus, Minus, CalendarIcon, X, Tag, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
-import { balanceSheetDB } from '../utils/storage';
+import { dataManager } from '../utils/dataManager';
 import { useToast } from '../hooks/use-toast';
 import { v4 as uuidv4 } from 'uuid';
 
