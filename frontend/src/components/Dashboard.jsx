@@ -318,6 +318,12 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* GitHub Setup */}
+        <GitHubSetup 
+          onConfigured={handleStorageConfigured}
+          storageStatus={storageStatus}
+        />
+
         {/* Financial Overview Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <Card className="bg-white border-gray-200 shadow-sm">
