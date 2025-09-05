@@ -37,7 +37,7 @@ const TransactionForm = ({ onSubmit, onCancel }) => {
   const loadCategories = async () => {
     try {
       setCategoriesLoading(true);
-      const data = await balanceSheetDB.getAllCategories();
+      const data = await dataManager.getAllCategories();
       setCategories(data);
     } catch (error) {
       console.error('Error loading categories:', error);
