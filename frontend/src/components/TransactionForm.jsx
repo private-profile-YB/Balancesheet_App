@@ -84,7 +84,7 @@ const TransactionForm = ({ onSubmit, onCancel }) => {
         createdAt: new Date().toISOString()
       };
       
-      await balanceSheetDB.addCategory(newCategoryData);
+      await dataManager.addCategory(newCategoryData);
       setCategories(prev => [...prev, newCategoryData]);
       setFormData(prev => ({ ...prev, category: newCategoryData.name }));
       setNewCategory('');
