@@ -1,67 +1,115 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
-import { CalendarDays, TrendingUp, TrendingDown, DollarSign, Receipt } from 'lucide-react';
-import { mockLocalStorage, calculateFinancialSummary, generateChartData } from '../mock';
+import { CalendarDays, TrendingUp, TrendingDown, DollarSign, Receipt, Loader2 } from 'lucide-react';
+import { transactionAPI, exportAPI, calculateFinancialSummary, generateChartData } from '../api/api';
 import FinancialChart from './FinancialChart';
 import TransactionForm from './TransactionForm';
 import TransactionHistory from './TransactionHistory';
 import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns';
+import { useToast } from '../hooks/use-toast';
 
 const Dashboard = () => {
   const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [dateRange, setDateRange] = useState({
     startDate: startOfMonth(subMonths(new Date(), 11)),
     endDate: endOfMonth(new Date())
   });
   const [showAddTransaction, setShowAddTransaction] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
-    const storedTransactions = mockLocalStorage.getTransactions();
-    setTransactions(storedTransactions);
+    loadTransactions();
   }, []);
+
+  const loadTransactions = async () => {
+    try {
+      setLoading(true);
+      const data = await transactionAPI.getAll();
+      setTransactions(data);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to load transactions. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const financialSummary = calculateFinancialSummary(transactions);
   const chartData = generateChartData(transactions, dateRange);
 
-  const handleAddTransaction = (newTransaction) => {
-    const updatedTransactions = [newTransaction, ...transactions];
-    setTransactions(updatedTransactions);
-    mockLocalStorage.saveTransactions(updatedTransactions);
-    setShowAddTransaction(false);
+  const handleAddTransaction = async (newTransactionData) => {
+    try {
+      const newTransaction = await transactionAPI.create(newTransactionData);
+      setTransactions(prev => [newTransaction, ...prev]);
+      setShowAddTransaction(false);
+      toast({
+        title: "Success",
+        description: "Transaction added successfully!",
+        variant: "default"
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to add transaction. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
-  const handleDeleteTransaction = (transactionId) => {
-    const updatedTransactions = transactions.filter(t => t.id !== transactionId);
-    setTransactions(updatedTransactions);
-    mockLocalStorage.saveTransactions(updatedTransactions);
+  const handleDeleteTransaction = async (transactionId) => {
+    try {
+      await transactionAPI.delete(transactionId);
+      setTransactions(prev => prev.filter(t => t.id !== transactionId));
+      toast({
+        title: "Success",
+        description: "Transaction deleted successfully!",
+        variant: "default"
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete transaction. Please try again.",
+        variant: "destructive"
+      });
+    }
   };
 
-  const exportToExcel = () => {
-    // Create CSV content
-    const headers = ['Date', 'Type', 'Amount', 'Description', 'Category'];
-    const csvContent = [
-      headers.join(','),
-      ...transactions.map(t => [
-        t.date,
-        t.type,
-        t.amount,
-        `"${t.description}"`,
-        t.category
-      ].join(','))
-    ].join('\n');
-
-    // Create and download file
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `balance_sheet_${format(new Date(), 'yyyy-MM-dd')}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
+  const handleExportExcel = async () => {
+    try {
+      setExporting(true);
+      await exportAPI.excel();
+      toast({
+        title: "Success",
+        description: "Data exported successfully!",
+        variant: "default"
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to export data. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setExporting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white flex items-center justify-center">
+        <div className="flex items-center space-x-2">
+          <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+          <span className="text-xl">Loading your balance sheet...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white">
@@ -76,11 +124,16 @@ const Dashboard = () => {
           </div>
           <div className="flex gap-3 mt-4 md:mt-0">
             <Button 
-              onClick={exportToExcel}
+              onClick={handleExportExcel}
+              disabled={exporting}
               variant="outline" 
               className="border-emerald-500 text-emerald-400 hover:bg-emerald-500 hover:text-white"
             >
-              <Receipt className="w-4 h-4 mr-2" />
+              {exporting ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Receipt className="w-4 h-4 mr-2" />
+              )}
               Export Excel
             </Button>
             <Button 

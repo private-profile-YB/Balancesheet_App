@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -7,16 +7,27 @@ import { Badge } from './ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from './ui/alert-dialog';
 import { History, Search, Filter, Trash2, TrendingUp, TrendingDown } from 'lucide-react';
 import { format } from 'date-fns';
-import { standardCategories, mockLocalStorage } from '../mock';
+import { categoryAPI } from '../api/api';
 
 const TransactionHistory = ({ transactions, onDeleteTransaction }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [sortBy, setSortBy] = useState('date');
+  const [categories, setCategories] = useState([]);
 
-  const customCategories = mockLocalStorage.getCustomCategories();
-  const allCategories = [...standardCategories, ...customCategories];
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  const loadCategories = async () => {
+    try {
+      const data = await categoryAPI.getAll();
+      setCategories(data);
+    } catch (error) {
+      console.error('Failed to load categories:', error);
+    }
+  };
 
   // Filter and sort transactions
   const filteredTransactions = transactions
@@ -51,6 +62,8 @@ const TransactionHistory = ({ transactions, onDeleteTransaction }) => {
     return type === 'income' ? 'text-emerald-400' : 'text-red-400';
   };
 
+  const categoryOptions = categories.filter(cat => cat.name).map(cat => cat.name);
+
   return (
     <Card className="bg-gray-800 border-gray-700">
       <CardHeader>
@@ -83,7 +96,7 @@ const TransactionHistory = ({ transactions, onDeleteTransaction }) => {
             </SelectTrigger>
             <SelectContent className="bg-gray-800 border-gray-600">
               <SelectItem value="all" className="text-white hover:bg-gray-700">All Categories</SelectItem>
-              {allCategories.map((category) => (
+              {categoryOptions.map((category) => (
                 <SelectItem key={category} value={category} className="text-white hover:bg-gray-700">
                   {category}
                 </SelectItem>

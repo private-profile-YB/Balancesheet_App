@@ -8,10 +8,10 @@ import { Calendar } from './ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
-import { Plus, Minus, CalendarIcon, X, Tag } from 'lucide-react';
+import { Plus, Minus, CalendarIcon, X, Tag, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
-import { v4 as uuidv4 } from 'uuid';
-import { standardCategories, mockLocalStorage } from '../mock';
+import { categoryAPI } from '../api/api';
+import { useToast } from '../hooks/use-toast';
 
 const TransactionForm = ({ onSubmit, onCancel }) => {
   const [formData, setFormData] = useState({
@@ -21,17 +21,33 @@ const TransactionForm = ({ onSubmit, onCancel }) => {
     category: '',
     date: new Date()
   });
-  const [customCategories, setCustomCategories] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [newCategory, setNewCategory] = useState('');
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
-    const storedCategories = mockLocalStorage.getCustomCategories();
-    setCustomCategories(storedCategories);
+    loadCategories();
   }, []);
 
-  const allCategories = [...standardCategories, ...customCategories];
+  const loadCategories = async () => {
+    try {
+      setCategoriesLoading(true);
+      const data = await categoryAPI.getAll();
+      setCategories(data);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to load categories.",
+        variant: "destructive"
+      });
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({
@@ -48,52 +64,86 @@ const TransactionForm = ({ onSubmit, onCancel }) => {
     }));
   };
 
-  const handleAddCategory = () => {
-    if (newCategory && !allCategories.includes(newCategory)) {
-      const updatedCategories = [...customCategories, newCategory];
-      setCustomCategories(updatedCategories);
-      mockLocalStorage.saveCustomCategories(updatedCategories);
-      setFormData(prev => ({ ...prev, category: newCategory }));
+  const handleAddCategory = async () => {
+    if (!newCategory.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a category name.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      const newCategoryData = await categoryAPI.create({ name: newCategory.trim() });
+      setCategories(prev => [...prev, newCategoryData]);
+      setFormData(prev => ({ ...prev, category: newCategoryData.name }));
       setNewCategory('');
       setCategoryDialogOpen(false);
+      toast({
+        title: "Success",
+        description: "Category added successfully!",
+        variant: "default"
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error.response?.data?.detail || "Failed to add category.",
+        variant: "destructive"
+      });
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!formData.amount || !formData.description || !formData.category) {
-      alert('Please fill in all required fields');
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields.",
+        variant: "destructive"
+      });
       return;
     }
 
     const amount = parseFloat(formData.amount);
     if (isNaN(amount) || amount <= 0) {
-      alert('Please enter a valid amount');
+      toast({
+        title: "Error",
+        description: "Please enter a valid amount.",
+        variant: "destructive"
+      });
       return;
     }
 
-    const newTransaction = {
-      id: uuidv4(),
-      amount: formData.type === 'expense' ? -Math.abs(amount) : Math.abs(amount),
-      type: formData.type,
-      description: formData.description,
-      category: formData.category,
-      date: format(formData.date, 'yyyy-MM-dd'),
-      createdAt: new Date().toISOString()
-    };
+    try {
+      setLoading(true);
+      const transactionData = {
+        amount: Math.abs(amount), // Send positive amount, backend will handle sign
+        type: formData.type,
+        description: formData.description,
+        category: formData.category,
+        date: format(formData.date, 'yyyy-MM-dd')
+      };
 
-    onSubmit(newTransaction);
-    
-    // Reset form
-    setFormData({
-      amount: '',
-      type: 'income',
-      description: '',
-      category: '',
-      date: new Date()
-    });
+      await onSubmit(transactionData);
+      
+      // Reset form
+      setFormData({
+        amount: '',
+        type: 'income',
+        description: '',
+        category: '',
+        date: new Date()
+      });
+    } catch (error) {
+      // Error is handled by parent component
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const categoryOptions = categories.filter(cat => cat.name).map(cat => cat.name);
 
   return (
     <Card className="bg-gray-800 border-gray-700">
@@ -232,26 +282,40 @@ const TransactionForm = ({ onSubmit, onCancel }) => {
               </Dialog>
             </div>
             
-            <Select value={formData.category} onValueChange={(value) => handleInputChange('category', value)}>
-              <SelectTrigger className="bg-gray-700 border-gray-600 text-white">
-                <SelectValue placeholder="Select a category" />
-              </SelectTrigger>
-              <SelectContent className="bg-gray-800 border-gray-600">
-                {allCategories.map((category) => (
-                  <SelectItem key={category} value={category} className="text-white hover:bg-gray-700">
-                    {category}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {categoriesLoading ? (
+              <div className="flex items-center justify-center p-4">
+                <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+              </div>
+            ) : (
+              <Select value={formData.category} onValueChange={(value) => handleInputChange('category', value)}>
+                <SelectTrigger className="bg-gray-700 border-gray-600 text-white">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-600">
+                  {categoryOptions.map((category) => (
+                    <SelectItem key={category} value={category} className="text-white hover:bg-gray-700">
+                      {category}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
           {/* Submit Button */}
           <Button 
             type="submit" 
+            disabled={loading}
             className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
           >
-            Add Transaction
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Adding Transaction...
+              </>
+            ) : (
+              'Add Transaction'
+            )}
           </Button>
         </form>
       </CardContent>
