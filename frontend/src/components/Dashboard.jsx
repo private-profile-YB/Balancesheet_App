@@ -15,6 +15,7 @@ const Dashboard = () => {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
+  const [storageStatus, setStorageStatus] = useState({});
   const [dateRange, setDateRange] = useState({
     startDate: startOfMonth(subMonths(new Date(), 11)),
     endDate: endOfMonth(new Date())
@@ -29,7 +30,8 @@ const Dashboard = () => {
   const initializeApp = async () => {
     try {
       setLoading(true);
-      await initializeDB();
+      await dataManager.initialize();
+      setStorageStatus(dataManager.getStorageStatus());
       await loadTransactions();
     } catch (error) {
       console.error('Failed to initialize app:', error);
@@ -45,7 +47,7 @@ const Dashboard = () => {
 
   const loadTransactions = async () => {
     try {
-      const data = await balanceSheetDB.getAllTransactions();
+      const data = await dataManager.getAllTransactions();
       // Sort by date descending
       const sortedData = data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       setTransactions(sortedData);
@@ -57,6 +59,16 @@ const Dashboard = () => {
         variant: "destructive"
       });
     }
+  };
+
+  const handleStorageConfigured = async () => {
+    setStorageStatus(dataManager.getStorageStatus());
+    await loadTransactions();
+    toast({
+      title: "Storage Updated",
+      description: "Data storage configuration has been updated.",
+      variant: "default"
+    });
   };
 
   const calculateFinancialSummary = (transactions) => {
